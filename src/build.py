@@ -40,6 +40,19 @@ def wa_link(text):
 
 
 # ---------- images ----------
+def bake_fade(im):
+    """Paint the maroon fade (which the text sits on) into the photo itself.
+    That area is covered by the CSS gradient anyway, and flat colour costs
+    almost nothing to download, so the hero can be sharp and still small."""
+    W, H = im.size
+    mask = Image.new("L", (1, H))
+    for y in range(H):
+        f = y / H
+        a = 0 if f < .5 else (1 if f > .86 else (f - .5) / .36)
+        mask.putpixel((0, y), int(255 * a ** 1.3))
+    return Image.composite(Image.new("RGB", (W, H), (58, 8, 17)), im, mask.resize((W, H)))
+
+
 def make_images():
     os.makedirs(os.path.join(ROOT, "img", "p"), exist_ok=True)
     for p in C.PRODUCTS:
@@ -63,9 +76,11 @@ def make_images():
     im = Image.open(os.path.join(SRC, "photos", "122137347339281732_og.jpg")).convert("RGB")
     w, h = im.size
     tall = im.crop((int(w * .17), 0, int(w * .83), h))
-    for W, q in ((360, 46), (480, 36)):
-        tall.resize((W, int(W * tall.size[1] / tall.size[0])), Image.Resampling.LANCZOS).save(
-            os.path.join(ROOT, "img", f"hero-{W}.webp"), "WEBP", quality=q, method=6)
+    # One file per screen sharpness; each phone downloads only the one it needs.
+    # 950 is the full width of the original crop (no upscaling).
+    for W in (360, 540, 720, 950):
+        im_w = tall.resize((W, int(W * tall.size[1] / tall.size[0])), Image.Resampling.LANCZOS)
+        bake_fade(im_w).save(os.path.join(ROOT, "img", f"hero-{W}.webp"), "WEBP", quality=60, method=6)
     shop = Image.open(os.path.join(SRC, "photos", "profile.jpg")).convert("RGB")
     shop.resize((480, 480), Image.Resampling.LANCZOS).save(
         os.path.join(ROOT, "img", "showroom.webp"), "WEBP", quality=48, method=6)
@@ -234,14 +249,14 @@ def page(lang):
 <meta property="og:image" content="{C.SITE_URL}img/share.jpg">
 <meta property="og:url" content="{url}">
 <link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="{prefix}img/hero-360.webp" imagesrcset="{prefix}img/hero-360.webp 360w,{prefix}img/hero-480.webp 480w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" href="{prefix}img/hero-360.webp" imagesrcset="{prefix}img/hero-360.webp 360w,{prefix}img/hero-540.webp 540w,{prefix}img/hero-720.webp 720w,{prefix}img/hero-950.webp 950w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" href="{font}" as="font" type="font/woff2" crossorigin>
 <style>{minify_css(CSS).replace('%FONT%', font)}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
 <header class="hero" id="top">
-<img src="{prefix}img/hero-360.webp" srcset="{prefix}img/hero-360.webp 360w,{prefix}img/hero-480.webp 480w" sizes="100vw" width="360" height="727" fetchpriority="high" alt="{e(s['hero_alt'])}">
+<img src="{prefix}img/hero-360.webp" srcset="{prefix}img/hero-360.webp 360w,{prefix}img/hero-540.webp 540w,{prefix}img/hero-720.webp 720w,{prefix}img/hero-950.webp 950w" sizes="100vw" width="360" height="727" fetchpriority="high" alt="{e(s['hero_alt'])}">
 <div class="shade"></div>
 <div class="frame">{corners}</div>
 <a class="lang" href="{s['other_href']}" hreflang="{'en' if lang == 'bn' else 'bn'}">{e(s['other_lang'])}</a>
