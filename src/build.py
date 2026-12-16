@@ -28,6 +28,11 @@ ORN = '<svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M0 7h44
 
 e = html.escape
 
+# (width, WebP quality). Small sizes stay light for cheap phones; the largest
+# sizes, which only sharp screens download, are near full quality.
+HERO_PHONE = ((360, 64), (540, 68), (720, 74), (951, 86))
+HERO_WIDE = ((720, 76), (1080, 82), (1440, 86))
+
 
 def date_text(day, lang):
     if lang == "bn":
@@ -70,20 +75,32 @@ def make_images():
             nh = bw * 4 / 3
             box[1] += (bh - nh) / 2
             box[3] = box[1] + nh
-        c = im.crop(tuple(int(v) for v in box)).resize((330, 440), Image.Resampling.LANCZOS)
-        c.save(os.path.join(ROOT, "img", "p", f"{p['slug']}.webp"), "WEBP", quality=44, method=6)
-    # hero (tall) in two widths, and the showroom photo
+        c = im.crop(tuple(int(v) for v in box))
+        # small file for cheap phones; a sharp one for good screens (never
+        # larger than the source, so nothing is upscaled)
+        c.resize((330, 440), Image.Resampling.LANCZOS).save(
+            os.path.join(ROOT, "img", "p", f"{p['slug']}.webp"), "WEBP", quality=50, method=6)
+        W2 = min(660, c.size[0] // 2 * 2)
+        c.resize((W2, W2 * 4 // 3), Image.Resampling.LANCZOS).save(
+            os.path.join(ROOT, "img", "p", f"{p['slug']}-hd.webp"), "WEBP", quality=80, method=6)
+        p["hd_w"] = W2
     im = Image.open(os.path.join(SRC, "photos", "122137347339281732_og.jpg")).convert("RGB")
     w, h = im.size
+    # Phones: a tall crop that matches a phone screen, so it is not zoomed in.
+    # Each phone downloads only the size its screen needs; 951 is the most
+    # the original photo has, so good phones get that at high quality.
     tall = im.crop((int(w * .17), 0, int(w * .83), h))
-    # One file per screen sharpness; each phone downloads only the one it needs.
-    # 950 is the full width of the original crop (no upscaling).
-    for W in (360, 540, 720, 950):
-        im_w = tall.resize((W, int(W * tall.size[1] / tall.size[0])), Image.Resampling.LANCZOS)
-        bake_fade(im_w).save(os.path.join(ROOT, "img", f"hero-{W}.webp"), "WEBP", quality=60, method=6)
+    for W, q in HERO_PHONE:
+        im_w = tall.resize((W, round(W * tall.size[1] / tall.size[0])), Image.Resampling.LANCZOS)
+        bake_fade(im_w).save(os.path.join(ROOT, "img", f"hero-{W}.webp"), "WEBP", quality=q, method=6)
+    # Laptops/desktops: the whole photo, shown beside the text, high quality.
+    for W, q in HERO_WIDE:
+        im.resize((W, W * h // w), Image.Resampling.LANCZOS).save(
+            os.path.join(ROOT, "img", f"hero-wide-{W}.webp"), "WEBP", quality=q, method=6)
     shop = Image.open(os.path.join(SRC, "photos", "profile.jpg")).convert("RGB")
     shop.resize((480, 480), Image.Resampling.LANCZOS).save(
-        os.path.join(ROOT, "img", "showroom.webp"), "WEBP", quality=48, method=6)
+        os.path.join(ROOT, "img", "showroom.webp"), "WEBP", quality=55, method=6)
+    shop.save(os.path.join(ROOT, "img", "showroom-hd.webp"), "WEBP", quality=80, method=6)
     # share image for Facebook/WhatsApp link previews
     og = im.crop((0, int(h * .1), w, int(h * .1) + int(w / 1.91)))
     og.resize((1200, 628), Image.Resampling.LANCZOS).save(os.path.join(ROOT, "img", "share.jpg"), "JPEG", quality=72)
@@ -103,7 +120,7 @@ svg.c circle,svg.orn circle{fill:#d4a64a}
 .wrap{max-width:560px;margin:0 auto}
 /* hero */
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:900px;overflow:hidden;background:#4a0b16;display:flex;flex-direction:column;justify-content:flex-end}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(58,8,17,.25) 0%,rgba(58,8,17,0) 18%,rgba(58,8,17,0) 45%,rgba(58,8,17,.8) 66%,#3a0811 84%)}
 .frame{position:absolute;inset:12px;border:1px solid rgba(212,166,74,.55);pointer-events:none}
 .c{position:absolute;width:44px;height:44px}
@@ -171,6 +188,17 @@ footer a{border-bottom:1px solid rgba(212,166,74,.5)}
 .bar a+a{border-left:1px solid rgba(212,166,74,.5)}
 .bar svg{width:18px;height:18px;fill:currentColor}
 @media (min-width:700px){.p{width:33.33%}.hero{max-height:none}}
+/* laptops: photo on the left at a size the original can fill sharply, text on the right */
+@media (min-width:900px){
+.hero{flex-direction:row;align-items:center;min-height:620px}
+.hero img{right:auto;width:52%;object-position:50% 30%}
+.shade{background:linear-gradient(90deg,rgba(58,8,17,0) 40%,rgba(58,8,17,.7) 49%,#3a0811 52%)}
+.copy{margin-left:52%;width:48%;padding:0 5vw}
+.copy h1{font-size:64px}.tag{font-size:22px}.cats{font-size:15px}
+.copy .btn{max-width:380px;margin:28px auto 0}
+.wrap{max-width:1000px}.p{width:25%}
+.bar{display:none}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
 """
 
@@ -193,7 +221,9 @@ def product_card(p, s, lang, prefix):
              else f'<p class="pr">{e(s["ask_price"])}</p>')
     off_badge = f'<span class="off">{"অফার" if lang == "bn" else "Offer"}</span>' if offer else ""
     return (
-        f'<article class="p"><div class="ph"><img src="{prefix}img/p/{p["slug"]}.webp" width="330" height="440" '
+        f'<article class="p"><div class="ph"><img src="{prefix}img/p/{p["slug"]}.webp" '
+        f'srcset="{prefix}img/p/{p["slug"]}.webp 330w,{prefix}img/p/{p["slug"]}-hd.webp {p["hd_w"]}w" '
+        f'sizes="(min-width:900px) 240px,(min-width:700px) 180px,50vw" width="330" height="440" '
         f'loading="lazy" decoding="async" alt="{e(name)}"><span class="d">{e(date)}</span>{off_badge}</div>'
         f'<h4 class="t">{e(name)}</h4>'
         + (f'<p class="ds">{e(desc)}</p>' if desc else "")
@@ -209,6 +239,10 @@ def page(lang):
     font = prefix + "fonts/tiro.woff2"
     general = e(wa_link(s["wa_general"]))
     tel = f"tel:+{C.PHONE_INTL}"
+    phone_set = ",".join(f"{prefix}img/hero-{W}.webp {W}w" for W, _ in HERO_PHONE)
+    wide_set = ",".join(f"{prefix}img/hero-wide-{W}.webp {W}w" for W, _ in HERO_WIDE)
+    # on laptops the photo fills the screen height at 3:4, so its width is 75vh
+    wide_sizes = "max(52vw,75vh)"
     corners = "".join(CORNER.format(cls=c) for c in ("tl", "tr", "bl", "br"))
 
     by_cat = {k: sorted([p for p in C.PRODUCTS if p["cat"] == k], key=lambda p: -p["day"]) for k, _ in C.CATEGORIES}
@@ -249,14 +283,15 @@ def page(lang):
 <meta property="og:image" content="{C.SITE_URL}img/share.jpg">
 <meta property="og:url" content="{url}">
 <link rel="icon" href="{prefix}favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="{prefix}img/hero-360.webp" imagesrcset="{prefix}img/hero-360.webp 360w,{prefix}img/hero-540.webp 540w,{prefix}img/hero-720.webp 720w,{prefix}img/hero-950.webp 950w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="(max-width:899px)" imagesrcset="{phone_set}" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="(min-width:900px)" imagesrcset="{wide_set}" imagesizes="{wide_sizes}" fetchpriority="high">
 <link rel="preload" href="{font}" as="font" type="font/woff2" crossorigin>
 <style>{minify_css(CSS).replace('%FONT%', font)}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
 <header class="hero" id="top">
-<img src="{prefix}img/hero-360.webp" srcset="{prefix}img/hero-360.webp 360w,{prefix}img/hero-540.webp 540w,{prefix}img/hero-720.webp 720w,{prefix}img/hero-950.webp 950w" sizes="100vw" width="360" height="727" fetchpriority="high" alt="{e(s['hero_alt'])}">
+<picture><source media="(min-width:900px)" srcset="{wide_set}" sizes="{wide_sizes}"><img src="{prefix}img/hero-360.webp" srcset="{phone_set}" sizes="100vw" width="360" height="727" fetchpriority="high" alt="{e(s['hero_alt'])}"></picture>
 <div class="shade"></div>
 <div class="frame">{corners}</div>
 <a class="lang" href="{s['other_href']}" hreflang="{'en' if lang == 'bn' else 'bn'}">{e(s['other_lang'])}</a>
@@ -283,7 +318,7 @@ def page(lang):
 <section id="visit">
 <div class="head">{ORN}<h2 class="t">{e(s['visit_title'])}</h2></div>
 <div class="visit">
-<div class="ph"><img src="{prefix}img/showroom.webp" width="480" height="480" loading="lazy" decoding="async" alt="{e(s['shop_alt'])}"></div>
+<div class="ph"><img src="{prefix}img/showroom.webp" srcset="{prefix}img/showroom.webp 480w,{prefix}img/showroom-hd.webp 720w" sizes="300px" width="480" height="480" loading="lazy" decoding="async" alt="{e(s['shop_alt'])}"></div>
 <p class="quote t">{e(s['visit_text'])}</p>
 <p class="addr">{e(s['addr'][0])}<br>{e(s['addr'][1])}</p>
 <div class="row"><a class="btn" href="{C.MAPS_URL}" rel="noopener">{e(s['map'])}</a><a class="btn" href="{tel}">{PHONE_ICON}{e(s['call'])}</a></div>
