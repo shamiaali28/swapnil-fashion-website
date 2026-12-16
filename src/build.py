@@ -149,14 +149,15 @@ section{padding:52px 16px 8px}
 .cat h3{display:flex;align-items:center;gap:12px;font-size:22px;color:#e8c06a;margin-bottom:14px}
 .cat h3:after{content:"";flex:1;height:1px;background:rgba(212,166,74,.45)}
 .grid{display:flex;flex-wrap:wrap;margin:0 -6px}
-.p{width:50%;padding:0 6px 22px}
+.p{width:50%;padding:0 6px 22px;display:flex;flex-direction:column}
+.pf{margin-top:auto}
 .ph{position:relative;border:1px solid rgba(212,166,74,.55);padding:3px}
 .ph img{width:100%;height:auto;aspect-ratio:3/4;background:#4a0b16}
 .d{position:absolute;left:3px;bottom:3px;background:rgba(58,8,17,.85);color:#e8c06a;font-size:11px;padding:2px 7px}
 .off{position:absolute;right:3px;top:3px;background:#d4a64a;color:#3a0811;font-size:11px;padding:2px 7px}
 .p h4{margin-top:10px;font-size:16px;line-height:1.35;color:#f3dfb2}
 .p .ds{margin-top:4px;font-size:12px;color:#d9b9a0;line-height:1.45}
-.pr{margin-top:6px;font-size:12px;color:#d4a64a}
+.pr{margin-top:6px;font-size:12px;line-height:20px;color:#d4a64a}
 .pr b{font-weight:500;font-size:14px;color:#e8c06a}
 .p .btn{margin-top:10px;font-size:14px;padding:9px 6px;gap:7px}
 .p .btn svg{width:16px;height:16px}
@@ -227,9 +228,10 @@ def product_card(p, s, lang, prefix):
         f'loading="lazy" decoding="async" alt="{e(name)}"><span class="d">{e(date)}</span>{off_badge}</div>'
         f'<h4 class="t">{e(name)}</h4>'
         + (f'<p class="ds">{e(desc)}</p>' if desc else "")
-        + price
+        # price, order and Facebook sit at the bottom so they line up across a row
+        + '<div class="pf">' + price
         + f'<a class="btn" href="{e(wa_link(msg))}">{WA_ICON}{e(s["card_order"])}</a>'
-        f'<a class="fb" href="{C.FB_POST.format(p["post"])}" rel="noopener">{e(s["see_fb"])}</a></article>'
+        f'<a class="fb" href="{C.FB_POST.format(p["post"])}" rel="noopener">{e(s["see_fb"])}</a></div></article>'
     )
 
 
