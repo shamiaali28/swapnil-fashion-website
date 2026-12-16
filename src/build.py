@@ -377,6 +377,9 @@ def main():
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3a0811"/>'
         '<rect x="4" y="4" width="56" height="56" fill="none" stroke="#d4a64a" stroke-width="2"/>'
         '<path d="M32 14l14 18-14 18-14-18z" fill="none" stroke="#e8c06a" stroke-width="3"/></svg>')
+    # custom domain for GitHub Pages
+    host = C.SITE_URL.split("//")[1].strip("/")
+    open(os.path.join(ROOT, "CNAME"), "w").write(host + "\n")
     print("built")
 
 

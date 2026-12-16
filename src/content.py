@@ -10,7 +10,7 @@ PHONE_INTL = "8801346060769"
 FACEBOOK_PAGE = "https://www.facebook.com/61588451975304"
 FB_POST = "https://www.facebook.com/61588451975304/posts/{}/"
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Azir+Market+Beanibazar+Sylhet"
-SITE_URL = "https://shamiaali28.github.io/swapnil-fashion-website/"
+SITE_URL = "https://swapnilfashion.sitesake.co.uk/"
 MONTH = {"bn": "ডিসেম্বর", "en": "Dec"}
 
 # Categories in display order.
