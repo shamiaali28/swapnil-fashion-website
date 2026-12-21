@@ -34,12 +34,6 @@ HERO_PHONE = ((360, 64), (540, 68), (720, 74), (951, 86))
 HERO_WIDE = ((720, 76), (1080, 82), (1440, 86))
 
 
-def date_text(day, lang):
-    if lang == "bn":
-        return f"{str(day).translate(BN_DIGITS)} {C.MONTH['bn']}"
-    return f"{day} {C.MONTH['en']}"
-
-
 def wa_link(text):
     return f"https://wa.me/{C.PHONE_INTL}?text={quote(text)}"
 
@@ -153,7 +147,6 @@ section{padding:52px 16px 8px}
 .pf{margin-top:auto}
 .ph{position:relative;border:1px solid rgba(212,166,74,.55);padding:3px}
 .ph img{width:100%;height:auto;aspect-ratio:3/4;background:#4a0b16}
-.d{position:absolute;left:3px;bottom:3px;background:rgba(58,8,17,.85);color:#e8c06a;font-size:11px;padding:2px 7px}
 .off{position:absolute;right:3px;top:3px;background:#d4a64a;color:#3a0811;font-size:11px;padding:2px 7px}
 .p h4{margin-top:10px;font-size:16px;line-height:1.35;color:#f3dfb2}
 .p .ds{margin-top:4px;font-size:12px;color:#d9b9a0;line-height:1.45}
@@ -214,8 +207,7 @@ def minify_css(s):
 
 def product_card(p, s, lang, prefix):
     name = p[lang]
-    date = date_text(p["day"], lang)
-    msg = s["wa_msg"].format(name=p["bn"] if lang == "bn" else p["en"], date=date)
+    msg = s["wa_msg"].format(name=p["bn"] if lang == "bn" else p["en"])
     desc = p.get("desc_" + lang)
     offer = p.get("offer" if lang == "bn" else "offer_en")
     price = (f'<p class="pr">{e(s["offer"])}<b>{e(offer)}</b></p>' if offer
@@ -225,7 +217,7 @@ def product_card(p, s, lang, prefix):
         f'<article class="p"><div class="ph"><img src="{prefix}img/p/{p["slug"]}.webp" '
         f'srcset="{prefix}img/p/{p["slug"]}.webp 330w,{prefix}img/p/{p["slug"]}-hd.webp {p["hd_w"]}w" '
         f'sizes="(min-width:900px) 240px,(min-width:700px) 180px,50vw" width="330" height="440" '
-        f'loading="lazy" decoding="async" alt="{e(name)}"><span class="d">{e(date)}</span>{off_badge}</div>'
+        f'loading="lazy" decoding="async" alt="{e(name)}">{off_badge}</div>'
         f'<h4 class="t">{e(name)}</h4>'
         + (f'<p class="ds">{e(desc)}</p>' if desc else "")
         # price, order and Facebook sit at the bottom so they line up across a row

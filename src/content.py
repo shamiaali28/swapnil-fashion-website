@@ -11,7 +11,6 @@ FACEBOOK_PAGE = "https://www.facebook.com/61588451975304"
 FB_POST = "https://www.facebook.com/61588451975304/posts/{}/"
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Azir+Market+Beanibazar+Sylhet"
 SITE_URL = "https://swapnilfashion.sitesake.co.uk/"
-MONTH = {"bn": "ডিসেম্বর", "en": "Dec"}
 
 # Categories in display order.
 CATEGORIES = [
@@ -73,11 +72,11 @@ T = {
         "tag": "আপনার সৌন্দর্যে স্বপ্নীল ছোঁয়া",
         "cats": "বিয়ের শাড়ি, গাউন, ফারসি ও ট্রেল · বিয়ানীবাজার, সিলেট",
         "order": "WhatsApp-এ অর্ডার করুন", "see_new": "নতুন কালেকশন দেখুন",
-        "new_title": "ডিসেম্বরের নতুন কালেকশন",
-        "new_intro": "এই মাসে আমাদের ফেসবুক পেজে আসা সব নতুন পোশাক। যেটা পছন্দ, তার নিচের বোতাম চাপুন — WhatsApp-এ দাম ও বিস্তারিত জানিয়ে দেবো।",
+        "new_title": "নতুন কালেকশন",
+        "new_intro": "আমাদের নতুন পোশাকগুলো দেখুন। যেটা পছন্দ, তার নিচের বোতাম চাপুন — WhatsApp-এ দাম ও বিস্তারিত জানিয়ে দেবো।",
         "count": "টি", "ask_price": "দাম জানতে WhatsApp করুন", "offer": "অফার মূল্য ৳",
         "card_order": "অর্ডার করুন", "see_fb": "ফেসবুকে দেখুন",
-        "wa_msg": "আসসালামু আলাইকুম। আমি এই পোশাকটি নিতে চাই: {name} ({date}-এর পোস্ট)। দাম ও বিস্তারিত জানাবেন?",
+        "wa_msg": "আসসালামু আলাইকুম। আমি এই পোশাকটি নিতে চাই: {name}। দাম ও বিস্তারিত জানাবেন?",
         "wa_general": "আসসালামু আলাইকুম। আমি স্বপ্নীল ফ্যাশনের পোশাক সম্পর্কে জানতে চাই।",
         "how_title": "কীভাবে অর্ডার করবেন",
         "steps": ["পছন্দের পোশাকের নিচে “অর্ডার করুন” চাপুন।",
@@ -102,11 +101,11 @@ T = {
         "tag": "A dreamy touch to your beauty",
         "cats": "Wedding sarees, gowns, farshi and trail gowns · Beanibazar, Sylhet",
         "order": "Order on WhatsApp", "see_new": "See the new collection",
-        "new_title": "New this December",
-        "new_intro": "Everything new on our Facebook page this month. Tap the button under any piece and we'll send you the price and details on WhatsApp.",
+        "new_title": "New collection",
+        "new_intro": "Browse our latest pieces. Tap the button under any piece and we'll send you the price and details on WhatsApp.",
         "count": "", "ask_price": "Ask for the price on WhatsApp", "offer": "Offer price ৳",
         "card_order": "Order", "see_fb": "See it on Facebook",
-        "wa_msg": "Hello, I'm interested in this piece: {name} (posted {date}). Could you send me the price and details?",
+        "wa_msg": "Hello, I'm interested in this piece: {name}. Could you send me the price and details?",
         "wa_general": "Hello, I'd like to know more about Swapnil Fashion's collection.",
         "how_title": "How to order",
         "steps": ["Tap “Order” under the piece you like.",
