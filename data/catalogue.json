@@ -1,0 +1,246 @@
+{
+ "categories": [
+  {
+   "id": "saree",
+   "bn": "বিয়ের শাড়ি",
+   "en": "Wedding sarees"
+  },
+  {
+   "id": "ready",
+   "bn": "রেডি ব্লাউজ শাড়ি",
+   "en": "Ready-blouse sarees"
+  },
+  {
+   "id": "gown",
+   "bn": "ব্রাইডাল গাউন",
+   "en": "Bridal gowns"
+  },
+  {
+   "id": "farshi",
+   "bn": "ফারসি গাউন",
+   "en": "Farshi gowns"
+  }
+ ],
+ "products": [
+  {
+   "id": "orna-saree",
+   "cat": "saree",
+   "bn": "প্রিমিয়াম ওড়না ম্যাচিং শাড়ি",
+   "en": "Premium orna-matching saree",
+   "desc_bn": "লাল–মেরুনের ওপর সোনালি ফ্লোরাল এমব্রয়ডারি আর ভারী পাড়।",
+   "desc_en": "Gold floral embroidery on red-maroon, with a heavy border.",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122137039647281732_og.jpg",
+   "crop": [
+    0,
+    0.26,
+    1,
+    1
+   ],
+   "post": "122137039647281732",
+   "added": "2026-12-10"
+  },
+  {
+   "id": "peach-saree",
+   "cat": "saree",
+   "bn": "পিচ রঙের এমব্রয়ডারি শাড়ি",
+   "en": "Peach embroidered saree",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122137221687281732_og.jpg",
+   "crop": [
+    0.52,
+    0.28,
+    1,
+    0.8
+   ],
+   "post": "122137221687281732",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "green-saree",
+   "cat": "saree",
+   "bn": "পেস্তা রঙের কারুকাজ শাড়ি",
+   "en": "Pistachio embroidered saree",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122137260717281732_og.jpg",
+   "crop": [
+    0.2,
+    0.4,
+    0.9,
+    1
+   ],
+   "post": "122137260717281732",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "ivory-ready",
+   "cat": "ready",
+   "bn": "অফ-হোয়াইট রেডি ব্লাউজ শাড়ি",
+   "en": "Off-white ready-blouse saree",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122136454575281732_og.jpg",
+   "crop": [
+    0,
+    0.08,
+    1,
+    0.8
+   ],
+   "post": "122136454575281732",
+   "added": "2026-12-03"
+  },
+  {
+   "id": "gold-ready",
+   "cat": "ready",
+   "bn": "সোনালি সিকুইন রেডি ব্লাউজ শাড়ি",
+   "en": "Gold sequin ready-blouse saree",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122136794691281732_og.jpg",
+   "crop": [
+    0,
+    0.08,
+    1,
+    0.8
+   ],
+   "post": "122136794691281732",
+   "added": "2026-12-07"
+  },
+  {
+   "id": "mint-ready",
+   "cat": "ready",
+   "bn": "মিন্ট রেডি ব্লাউজ শাড়ি",
+   "en": "Mint ready-blouse saree",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": 8180,
+   "offer": true,
+   "sold": false,
+   "photo": "122137349031281732_og.jpg",
+   "crop": [
+    0,
+    0.1,
+    1,
+    0.82
+   ],
+   "post": "122137349031281732",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "pink-ready",
+   "cat": "ready",
+   "bn": "গোলাপি রেডি ব্লাউজ শাড়ি",
+   "en": "Pink ready-blouse saree",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122137458777281732_og.jpg",
+   "crop": [
+    0.08,
+    0,
+    0.92,
+    0.85
+   ],
+   "post": "122137458777281732",
+   "added": "2026-12-15"
+  },
+  {
+   "id": "maroon-gown",
+   "cat": "gown",
+   "bn": "মেরুন ব্রাইডাল গাউন",
+   "en": "Maroon bridal gown",
+   "desc_bn": "মেরুন রঙের গভীরতা আর সোনালি কারুকাজের ছোঁয়া।",
+   "desc_en": "Deep maroon with rich gold work.",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122136792285281732_og.jpg",
+   "crop": [
+    0,
+    0.24,
+    1,
+    1
+   ],
+   "post": "122136792285281732",
+   "added": "2026-12-07"
+  },
+  {
+   "id": "tail-gown",
+   "cat": "gown",
+   "bn": "পাকিস্তানি ডাবল পার্ট টেইল গাউন",
+   "en": "Pakistani double-part tail gown",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122137222071281732_og.jpg",
+   "crop": [
+    0.1,
+    0.54,
+    0.78,
+    1
+   ],
+   "post": "122136977757281732",
+   "added": "2026-12-09"
+  },
+  {
+   "id": "red-gown",
+   "cat": "gown",
+   "bn": "লাল-সোনালি ব্রাইডাল গাউন",
+   "en": "Red and gold bridal gown",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122137347339281732_og.jpg",
+   "crop": [
+    0.08,
+    0,
+    0.92,
+    0.82
+   ],
+   "post": "122137347339281732",
+   "added": "2026-12-14"
+  },
+  {
+   "id": "farshi-gown",
+   "cat": "farshi",
+   "bn": "মেরুন ফারসি গাউন",
+   "en": "Maroon farshi gown",
+   "desc_bn": "",
+   "desc_en": "",
+   "price": null,
+   "offer": false,
+   "sold": false,
+   "photo": "122136871317281732_og.jpg",
+   "crop": [
+    0,
+    0.3,
+    1,
+    1
+   ],
+   "post": "122136871317281732",
+   "added": "2026-12-08"
+  }
+ ]
+}

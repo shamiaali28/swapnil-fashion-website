@@ -1,8 +1,7 @@
-"""All text and product data for the Swapnil Fashion site.
+"""Fixed text for the Swapnil Fashion site (both languages).
 
-To add a new month's products: put the photo in src/photos/, add an entry to
-PRODUCTS (newest dates show first in each category), then run:
-    python3 src/build.py
+Products are not here: the owner manages them at /admin, which saves to
+data/catalogue.json. Run `python3 src/build.py` to build into _site/.
 """
 
 PHONE_LOCAL = "01346060769"
@@ -12,56 +11,11 @@ FB_POST = "https://www.facebook.com/61588451975304/posts/{}/"
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Azir+Market+Beanibazar+Sylhet"
 SITE_URL = "https://swapnilfashion.sitesake.co.uk/"
 
-# Categories in display order.
-CATEGORIES = [
-    ("saree", {"bn": "বিয়ের শাড়ি", "en": "Wedding sarees"}),
-    ("ready", {"bn": "রেডি ব্লাউজ শাড়ি", "en": "Ready-blouse sarees"}),
-    ("gown", {"bn": "ব্রাইডাল গাউন", "en": "Bridal gowns"}),
-    ("farshi", {"bn": "ফারসি গাউন", "en": "Farshi gowns"}),
-]
+# Products and categories live in data/catalogue.json, which the owner edits
+# from /admin. Photos are in src/photos/.
 
-# crop = (left, top, right, bottom) as fractions of the source photo; the build
-# trims it to exactly 3:4 around its centre so nothing can look stretched.
-PRODUCTS = [
-    {"slug": "orna-saree", "cat": "saree", "day": 10, "post": "122137039647281732",
-     "src": "122137039647281732_og.jpg", "crop": (0, .26, 1, 1),
-     "bn": "প্রিমিয়াম ওড়না ম্যাচিং শাড়ি", "en": "Premium orna-matching saree",
-     "desc_bn": "লাল–মেরুনের ওপর সোনালি ফ্লোরাল এমব্রয়ডারি আর ভারী পাড়।",
-     "desc_en": "Gold floral embroidery on red-maroon, with a heavy border."},
-    {"slug": "peach-saree", "cat": "saree", "day": 12, "post": "122137221687281732",
-     "src": "122137221687281732_og.jpg", "crop": (.52, .28, 1, .8),
-     "bn": "পিচ রঙের এমব্রয়ডারি শাড়ি", "en": "Peach embroidered saree"},
-    {"slug": "green-saree", "cat": "saree", "day": 13, "post": "122137260717281732",
-     "src": "122137260717281732_og.jpg", "crop": (.2, .4, .9, 1),
-     "bn": "পেস্তা রঙের কারুকাজ শাড়ি", "en": "Pistachio embroidered saree"},
-    {"slug": "ivory-ready", "cat": "ready", "day": 3, "post": "122136454575281732",
-     "src": "122136454575281732_og.jpg", "crop": (0, .08, 1, .8),
-     "bn": "অফ-হোয়াইট রেডি ব্লাউজ শাড়ি", "en": "Off-white ready-blouse saree"},
-    {"slug": "gold-ready", "cat": "ready", "day": 7, "post": "122136794691281732",
-     "src": "122136794691281732_og.jpg", "crop": (0, .08, 1, .8),
-     "bn": "সোনালি সিকুইন রেডি ব্লাউজ শাড়ি", "en": "Gold sequin ready-blouse saree"},
-    {"slug": "mint-ready", "cat": "ready", "day": 14, "post": "122137349031281732",
-     "src": "122137349031281732_og.jpg", "crop": (0, .1, 1, .82),
-     "bn": "মিন্ট রেডি ব্লাউজ শাড়ি", "en": "Mint ready-blouse saree",
-     "offer": "৮,১৮০", "offer_en": "8,180"},
-    {"slug": "pink-ready", "cat": "ready", "day": 15, "post": "122137458777281732",
-     "src": "122137458777281732_og.jpg", "crop": (.08, 0, .92, .85),
-     "bn": "গোলাপি রেডি ব্লাউজ শাড়ি", "en": "Pink ready-blouse saree"},
-    {"slug": "maroon-gown", "cat": "gown", "day": 7, "post": "122136792285281732",
-     "src": "122136792285281732_og.jpg", "crop": (0, .24, 1, 1),
-     "bn": "মেরুন ব্রাইডাল গাউন", "en": "Maroon bridal gown",
-     "desc_bn": "মেরুন রঙের গভীরতা আর সোনালি কারুকাজের ছোঁয়া।",
-     "desc_en": "Deep maroon with rich gold work."},
-    {"slug": "tail-gown", "cat": "gown", "day": 9, "post": "122136977757281732",
-     "src": "122137222071281732_og.jpg", "crop": (.1, .54, .78, 1),
-     "bn": "পাকিস্তানি ডাবল পার্ট টেইল গাউন", "en": "Pakistani double-part tail gown"},
-    {"slug": "red-gown", "cat": "gown", "day": 14, "post": "122137347339281732",
-     "src": "122137347339281732_og.jpg", "crop": (.08, 0, .92, .82),
-     "bn": "লাল-সোনালি ব্রাইডাল গাউন", "en": "Red and gold bridal gown"},
-    {"slug": "farshi-gown", "cat": "farshi", "day": 8, "post": "122136871317281732",
-     "src": "122136871317281732_og.jpg", "crop": (0, .3, 1, 1),
-     "bn": "মেরুন ফারসি গাউন", "en": "Maroon farshi gown"},
-]
+# The admin page talks to this Cloudflare Worker (worker/). Set after deploy.
+ADMIN_API = "https://swapnil-admin.sitesake.workers.dev"
 
 T = {
     "bn": {
@@ -74,7 +28,10 @@ T = {
         "order": "WhatsApp-এ অর্ডার করুন", "see_new": "নতুন কালেকশন দেখুন",
         "new_title": "নতুন কালেকশন",
         "new_intro": "আমাদের নতুন পোশাকগুলো দেখুন। যেটা পছন্দ, তার নিচের বোতাম চাপুন — WhatsApp-এ দাম ও বিস্তারিত জানিয়ে দেবো।",
-        "count": "টি", "ask_price": "দাম জানতে WhatsApp করুন", "offer": "অফার মূল্য ৳",
+        "count": "টি", "ask_price": "দাম জানতে WhatsApp করুন", "offer": "অফার মূল্য ৳", "price": "দাম ৳",
+        "offer_badge": "অফার", "sold_badge": "বিক্রি হয়ে গেছে", "sold_note": "এটি বিক্রি হয়ে গেছে",
+        "ask_similar": "এরকম আরও আছে?",
+        "wa_similar": "আসসালামু আলাইকুম। এই পোশাকটি বিক্রি হয়ে গেছে দেখলাম: {name}। এরকম আর কিছু আছে?",
         "card_order": "অর্ডার করুন", "see_fb": "ফেসবুকে দেখুন",
         "wa_msg": "আসসালামু আলাইকুম। আমি এই পোশাকটি নিতে চাই: {name}। দাম ও বিস্তারিত জানাবেন?",
         "wa_general": "আসসালামু আলাইকুম। আমি স্বপ্নীল ফ্যাশনের পোশাক সম্পর্কে জানতে চাই।",
@@ -103,7 +60,10 @@ T = {
         "order": "Order on WhatsApp", "see_new": "See the new collection",
         "new_title": "New collection",
         "new_intro": "Browse our latest pieces. Tap the button under any piece and we'll send you the price and details on WhatsApp.",
-        "count": "", "ask_price": "Ask for the price on WhatsApp", "offer": "Offer price ৳",
+        "count": "", "ask_price": "Ask for the price on WhatsApp", "offer": "Offer price ৳", "price": "Price ৳",
+        "offer_badge": "Offer", "sold_badge": "Sold out", "sold_note": "This piece has sold",
+        "ask_similar": "Ask for similar",
+        "wa_similar": "Hello, I saw this piece has sold: {name}. Do you have anything similar?",
         "card_order": "Order", "see_fb": "See it on Facebook",
         "wa_msg": "Hello, I'm interested in this piece: {name}. Could you send me the price and details?",
         "wa_general": "Hello, I'd like to know more about Swapnil Fashion's collection.",

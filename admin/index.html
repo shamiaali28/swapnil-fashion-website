@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a0811">
+<title>কালেকশন এডিট — স্বপ্নীল ফ্যাশন</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans Bengali","Kohinoor Bangla","Bangla Sangam MN","Shonar Bangla",Vrinda,system-ui,sans-serif;background:#3a0811;color:#f3dfb2;line-height:1.5;font-size:16px;-webkit-text-size-adjust:100%}
+a{color:#e8c06a}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;color:#e8c06a;font-weight:600}
+h2{font-size:18px;color:#e8c06a;font-weight:600;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(212,166,74,.4)}
+.muted{color:#d9b9a0;font-size:14px}
+.hidden{display:none!important}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid #d4a64a;background:transparent;color:#e8c06a;padding:13px;font-size:16px;cursor:pointer;text-decoration:none}
+.btn.main{background:#d4a64a;color:#3a0811;font-weight:600}
+.btn.small{width:auto;padding:8px 12px;font-size:14px}
+.btn.danger{border-color:#e07a6a;color:#f0a090}
+.btn:disabled{opacity:.5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.top .links{display:flex;gap:14px;font-size:14px}
+label{display:block;margin-top:16px;font-size:15px}
+label small{color:#d9b9a0}
+input[type=text],input[type=password],input[type=number],select,textarea{display:block;width:100%;margin-top:6px;padding:12px;background:#4a0b16;border:1px solid rgba(212,166,74,.6);color:#f3dfb2;border-radius:0}
+textarea{min-height:70px;resize:vertical}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px}
+.check input{width:22px;height:22px;accent-color:#d4a64a}
+.err{margin-top:10px;color:#f0a090;font-size:14px}
+.status{margin:10px 0;padding:10px 12px;border:1px solid rgba(212,166,74,.5);font-size:14px}
+.status.ok{border-color:#7fbf7f;color:#bfe6bf}
+.item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(212,166,74,.2)}
+.thumb{flex:none;width:72px;height:96px;background:#4a0b16 center/cover no-repeat;border:1px solid rgba(212,166,74,.5);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:#d9b9a0;padding:4px}
+.info{flex:1;min-width:0}
+.info b{display:block;font-weight:500;color:#f3dfb2}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;margin:4px 6px 0 0;border:1px solid rgba(212,166,74,.6);color:#e8c06a}
+.tag.sold{border-color:#e07a6a;color:#f0a090}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.photo{margin-top:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;height:260px;border:1px dashed #d4a64a;background:#4a0b16 center/contain no-repeat;color:#e8c06a;cursor:pointer;text-align:center;padding:10px}
+.photo.has{border-style:solid}
+.photo.has span{background:rgba(58,8,17,.8);padding:4px 10px}
+.row{display:flex;gap:10px;margin-top:22px}
+.cat{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(212,166,74,.2)}
+.cat span{flex:1}
+.busy{position:fixed;inset:0;background:rgba(30,4,9,.85);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:10;font-size:17px;text-align:center;padding:20px}
+.spin{width:38px;height:38px;border:3px solid rgba(212,166,74,.3);border-top-color:#e8c06a;border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:528px;margin:0 auto;background:#d4a64a;color:#3a0811;padding:12px 14px;font-weight:500;z-index:11}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- login -->
+<section id="v-login" class="hidden">
+  <h1>স্বপ্নীল ফ্যাশন</h1>
+  <p class="muted">কালেকশন এডিট করতে পাসওয়ার্ড দিন</p>
+  <form id="f-login">
+    <label>পাসওয়ার্ড<input id="pw" type="password" autocomplete="current-password" required></label>
+    <p id="login-err" class="err hidden"></p>
+    <div class="row"><button class="btn main" type="submit">প্রবেশ করুন</button></div>
+  </form>
+</section>
+
+<!-- list -->
+<section id="v-list" class="hidden">
+  <div class="top">
+    <h1>আপনার কালেকশন</h1>
+    <div class="links"><a href="%SITE%" target="_blank" rel="noopener">ওয়েবসাইট</a><a href="#" id="logout">লগ আউট</a></div>
+  </div>
+  <div id="status" class="status hidden"></div>
+  <button class="btn main" id="add">+ নতুন পোশাক যোগ করুন</button>
+  <div id="list"></div>
+  <h2>পোশাকের ধরন</h2>
+  <div id="cats"></div>
+  <div class="row"><button class="btn small" id="add-cat">+ নতুন ধরন যোগ করুন</button></div>
+  <p class="muted" style="margin-top:24px">কোনো সমস্যা হলে SiteSake-কে WhatsApp করুন।</p>
+</section>
+
+<!-- add / edit -->
+<section id="v-form" class="hidden">
+  <h1 id="form-title">নতুন পোশাক</h1>
+  <form id="f-item">
+    <label>ছবি</label>
+    <label class="photo" id="photo-box" for="photo-in"><span id="photo-text">ছবি তুলুন বা গ্যালারি থেকে বাছুন</span></label>
+    <input id="photo-in" type="file" accept="image/*" class="hidden">
+    <label>নাম (বাংলায়)<input id="i-bn" type="text" maxlength="100" required placeholder="যেমন: গোলাপি রেডি ব্লাউজ শাড়ি"></label>
+    <label>ধরন<select id="i-cat" required></select></label>
+    <label>দাম <small>(না দিলে লেখা থাকবে “দাম জানতে WhatsApp করুন”)</small><input id="i-price" type="text" inputmode="numeric" placeholder="যেমন: ৮১৮০"></label>
+    <div class="check"><input id="i-offer" type="checkbox"><span>এটা অফারের দাম</span></div>
+    <div class="check"><input id="i-sold" type="checkbox"><span>বিক্রি হয়ে গেছে</span></div>
+    <label>ছোট বর্ণনা <small>(ঐচ্ছিক)</small><textarea id="i-desc-bn" maxlength="300"></textarea></label>
+    <label>ইংরেজি নাম <small>(ঐচ্ছিক, English page-এর জন্য)</small><input id="i-en" type="text" maxlength="100" lang="en" placeholder="e.g. Pink ready-blouse saree"></label>
+    <label>ইংরেজি বর্ণনা <small>(ঐচ্ছিক)</small><textarea id="i-desc-en" maxlength="300" lang="en"></textarea></label>
+    <p id="form-err" class="err hidden"></p>
+    <div class="row"><button class="btn" type="button" id="cancel">বাতিল</button><button class="btn main" type="submit">সেভ করুন</button></div>
+  </form>
+</section>
+
+</div>
+<div id="busy" class="busy hidden"><div class="spin"></div><div id="busy-text">সেভ হচ্ছে…</div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  var API = "%API%", SITE = "%SITE%";
+  var BN = "০১২৩৪৫৬৭৮৯";
+  var state = { cat: null, editing: null, photo: null, previews: {} };
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---- small helpers ----
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function bnNum(n) { return String(n).replace(/[0-9]/g, function (d) { return BN[d]; }); }
+  function fmt(n) { // 125000 -> ১,২৫,০০০
+    var s = String(n), head = s.slice(0, -3), tail = s.slice(-3), g = [];
+    while (head.length > 2) { g.unshift(head.slice(-2)); head = head.slice(0, -2); }
+    return bnNum((head ? [head] : []).concat(g).concat([tail]).join(","));
+  }
+  function toAscii(s) { return s.replace(/[০-৯]/g, function (d) { return BN.indexOf(d); }).replace(/[^0-9]/g, ""); }
+  function show(v) { ["v-login", "v-list", "v-form"].forEach(function (x) { $(x).classList.toggle("hidden", x !== v); }); window.scrollTo(0, 0); }
+  function busy(t) { $("busy").classList.toggle("hidden", !t); if (t) $("busy-text").textContent = t; }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.add("hidden"); }, 4000); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function api(path, body) {
+    var opt = { method: body ? "POST" : "GET", headers: { "Authorization": "Bearer " + (store("sf_token") || "") } };
+    if (body) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+    return fetch(API + path, opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401) { store("sf_token", null); show("v-login"); throw new Error("আবার লগ ইন করুন"); }
+        if (!r.ok) throw new Error(j.message || "কিছু একটা সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।");
+        return j;
+      });
+    }, function () { throw new Error("ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।"); });
+  }
+
+  // ---- login ----
+  $("f-login").onsubmit = function (ev) {
+    ev.preventDefault(); $("login-err").classList.add("hidden"); busy("প্রবেশ করা হচ্ছে…");
+    fetch(API + "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("pw").value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || "পাসওয়ার্ড ভুল"); return j; }); })
+      .then(function (j) { store("sf_token", j.token); $("pw").value = ""; load(); })
+      .catch(function (e) { busy(false); var x = $("login-err"); x.textContent = e.message === "Failed to fetch" ? "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না" : e.message; x.classList.remove("hidden"); });
+  };
+  $("logout").onclick = function (ev) { ev.preventDefault(); store("sf_token", null); show("v-login"); };
+
+  // ---- list ----
+  function load() {
+    busy("লোড হচ্ছে…");
+    api("/catalogue").then(function (j) { state.cat = j.catalogue; busy(false); render(); show("v-list"); })
+      .catch(function (e) { busy(false); if (store("sf_token")) { toast(e.message); show("v-list"); } });
+  }
+  function thumbFor(p) {
+    var t = el("div", "thumb");
+    var src = state.previews[p.id] || (SITE + "img/p/" + p.id + ".webp?v=" + encodeURIComponent(p.photo));
+    var img = new Image();
+    img.onload = function () { t.style.backgroundImage = "url(" + src + ")"; t.textContent = ""; };
+    img.onerror = function () { t.textContent = "ছবি তৈরি হচ্ছে"; };
+    img.src = src; return t;
+  }
+  function render() {
+    var list = $("list"); list.innerHTML = "";
+    state.cat.categories.forEach(function (c) {
+      var items = state.cat.products.filter(function (p) { return p.cat === c.id; })
+        .sort(function (a, b) { return (a.added < b.added) - (a.added > b.added); });
+      list.appendChild(el("h2", null, c.bn + " (" + bnNum(items.length) + ")"));
+      if (!items.length) list.appendChild(el("p", "muted", "এখনো কিছু নেই"));
+      items.forEach(function (p) {
+        var row = el("div", "item"), info = el("div", "info");
+        row.appendChild(thumbFor(p));
+        info.appendChild(el("b", null, p.bn));
+        if (p.price) info.appendChild(el("span", "tag", (p.offer ? "অফার ৳" : "৳") + fmt(p.price)));
+        else info.appendChild(el("span", "tag", "দাম দেওয়া নেই"));
+        if (p.sold) info.appendChild(el("span", "tag sold", "বিক্রি হয়ে গেছে"));
+        var acts = el("div", "acts");
+        var b1 = el("button", "btn small", "এডিট"); b1.onclick = function () { openForm(p); };
+        var b2 = el("button", "btn small", p.sold ? "আবার বিক্রির জন্য" : "বিক্রি হয়ে গেছে");
+        b2.onclick = function () { save({ op: "sold", id: p.id, sold: !p.sold }, p.sold ? "আবার বিক্রির জন্য দেখানো হবে" : "বিক্রি হয়ে গেছে হিসেবে দেখানো হবে"); };
+        var b3 = el("button", "btn small danger", "মুছুন");
+        b3.onclick = function () { if (confirm("“" + p.bn + "” ওয়েবসাইট থেকে মুছে ফেলবেন?")) save({ op: "delete", id: p.id }, "মুছে ফেলা হয়েছে"); };
+        acts.appendChild(b1); acts.appendChild(b2); acts.appendChild(b3); info.appendChild(acts);
+        row.appendChild(info); list.appendChild(row);
+      });
+    });
+    var cats = $("cats"); cats.innerHTML = "";
+    state.cat.categories.forEach(function (c) {
+      var n = state.cat.products.filter(function (p) { return p.cat === c.id; }).length;
+      var row = el("div", "cat"); row.appendChild(el("span", null, c.bn + (c.en ? " · " + c.en : "")));
+      var r = el("button", "btn small", "নাম বদলান"); r.onclick = function () { catDialog(c); };
+      row.appendChild(r);
+      if (!n) { var d = el("button", "btn small danger", "মুছুন"); d.onclick = function () { if (confirm("“" + c.bn + "” ধরন মুছবেন?")) save({ op: "category_delete", id: c.id }, "ধরন মুছে ফেলা হয়েছে"); }; row.appendChild(d); }
+      cats.appendChild(row);
+    });
+  }
+  function catDialog(c) {
+    var bn = prompt("ধরনের নাম (বাংলায়)", c ? c.bn : ""); if (bn == null || !bn.trim()) return;
+    var en = prompt("ইংরেজি নাম (ঐচ্ছিক)", c ? (c.en || "") : ""); if (en == null) en = c ? c.en : "";
+    save({ op: "category", category: { id: c ? c.id : null, bn: bn.trim(), en: (en || "").trim() } }, c ? "নাম বদলানো হয়েছে" : "নতুন ধরন যোগ হয়েছে");
+  }
+  $("add").onclick = function () { openForm(null); };
+  $("add-cat").onclick = function () { catDialog(null); };
+
+  // ---- form ----
+  function openForm(p) {
+    state.editing = p; state.photo = null;
+    $("form-title").textContent = p ? "পোশাক এডিট" : "নতুন পোশাক";
+    var sel = $("i-cat"); sel.innerHTML = "";
+    state.cat.categories.forEach(function (c) { var o = el("option", null, c.bn); o.value = c.id; sel.appendChild(o); });
+    sel.value = p ? p.cat : state.cat.categories[0].id;
+    $("i-bn").value = p ? p.bn : ""; $("i-en").value = p ? (p.en || "") : "";
+    $("i-desc-bn").value = p ? (p.desc_bn || "") : ""; $("i-desc-en").value = p ? (p.desc_en || "") : "";
+    $("i-price").value = p && p.price ? bnNum(p.price) : "";
+    $("i-offer").checked = !!(p && p.offer); $("i-sold").checked = !!(p && p.sold);
+    var box = $("photo-box");
+    box.style.backgroundImage = ""; box.classList.remove("has"); $("photo-text").textContent = "ছবি তুলুন বা গ্যালারি থেকে বাছুন";
+    if (p) { box.style.backgroundImage = "url(" + (state.previews[p.id] || SITE + "img/p/" + p.id + "-hd.webp?v=" + encodeURIComponent(p.photo)) + ")"; box.classList.add("has"); $("photo-text").textContent = "ছবি বদলাতে চাপুন"; }
+    $("form-err").classList.add("hidden"); $("photo-in").value = "";
+    show("v-form");
+  }
+  $("cancel").onclick = function () { show("v-list"); };
+
+  // shrink the photo on the phone before uploading (max 1600px, JPEG)
+  $("photo-in").onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    busy("ছবি তৈরি হচ্ছে…");
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      var data = c.toDataURL("image/jpeg", 0.88); URL.revokeObjectURL(url);
+      state.photo = data;
+      var box = $("photo-box"); box.style.backgroundImage = "url(" + data + ")"; box.classList.add("has"); $("photo-text").textContent = "ছবি বদলাতে চাপুন";
+      busy(false);
+    };
+    img.onerror = function () { busy(false); URL.revokeObjectURL(url); toast("এই ছবিটি খোলা যাচ্ছে না। অন্য ছবি বাছুন।"); };
+    img.src = url;
+  };
+
+  $("f-item").onsubmit = function (ev) {
+    ev.preventDefault();
+    var err = $("form-err"); err.classList.add("hidden");
+    var p = state.editing;
+    if (!p && !state.photo) { err.textContent = "একটি ছবি দিন"; err.classList.remove("hidden"); return; }
+    var price = toAscii($("i-price").value);
+    var product = {
+      id: p ? p.id : null, cat: $("i-cat").value, bn: $("i-bn").value.trim(), en: $("i-en").value.trim(),
+      desc_bn: $("i-desc-bn").value.trim(), desc_en: $("i-desc-en").value.trim(),
+      price: price ? parseInt(price, 10) : null, offer: $("i-offer").checked, sold: $("i-sold").checked
+    };
+    if (!product.bn) { err.textContent = "নাম লিখুন"; err.classList.remove("hidden"); return; }
+    var body = { op: "upsert", product: product };
+    if (state.photo) body.photo = state.photo.split(",")[1];
+    var preview = state.photo;
+    save(body, p ? "পরিবর্তন সেভ হয়েছে" : "নতুন পোশাক যোগ হয়েছে", function (j) { if (preview && j.id) state.previews[j.id] = preview; });
+  };
+
+  // ---- save + watch the website update ----
+  function save(body, done, after) {
+    busy(body.photo ? "ছবি আপলোড ও সেভ হচ্ছে…" : "সেভ হচ্ছে…");
+    api("/save", body).then(function (j) {
+      state.cat = j.catalogue; if (after) after(j);
+      busy(false); render(); show("v-list"); toast(done + " ✓");
+      watch(j.commit);
+    }).catch(function (e) {
+      busy(false);
+      if ($("v-form").classList.contains("hidden")) toast(e.message);
+      else { $("form-err").textContent = e.message; $("form-err").classList.remove("hidden"); }
+    });
+  }
+  function watch(sha) {
+    var st = $("status"), tries = 0;
+    st.className = "status"; st.textContent = "ওয়েবসাইট আপডেট হচ্ছে… (১–২ মিনিট লাগে)";
+    clearInterval(watch.t);
+    watch.t = setInterval(function () {
+      if (++tries > 40) { clearInterval(watch.t); st.textContent = "ওয়েবসাইট আপডেট হতে সময় লাগছে। একটু পরে দেখুন।"; return; }
+      api("/status?sha=" + sha).then(function (j) {
+        if (j.state === "live") { clearInterval(watch.t); st.className = "status ok"; st.textContent = "✓ ওয়েবসাইটে আপডেট হয়ে গেছে"; render(); }
+        else if (j.state === "failed") { clearInterval(watch.t); st.textContent = "ওয়েবসাইট আপডেট হয়নি। SiteSake-কে জানান।"; }
+      }).catch(function () {});
+    }, 10000);
+  }
+
+  // ---- start ----
+  if (store("sf_token")) load(); else show("v-login");
+})();
+</script>
+</body>
+</html>

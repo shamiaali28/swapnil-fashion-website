@@ -1,24 +1,36 @@
-"""Builds index.html (Bangla) and en/index.html (English) from content.py.
+"""Builds the site into _site/: index.html (Bangla), en/index.html (English)
+and the /admin editor.
 
-Also crops product photos to small 3:4 WebP files and trims the heading font
-to only the letters the pages use. Run from the repo root:
+Text comes from src/content.py; products and categories from
+data/catalogue.json (edited by the owner at /admin). Also crops product photos
+to 3:4 WebP files and trims the heading font to only the letters used.
+Run from the repo root:
     python3 src/build.py
-Needs: Pillow (with WebP), fonttools (pyftsubset) and brotli.
+Needs: Pillow (with WebP), fonttools (pyftsubset) and brotli. GitHub Actions
+runs this on every push to main and publishes _site/ to GitHub Pages.
 """
 import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from urllib.parse import quote
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
+OUT = os.path.join(ROOT, "_site")
 sys.path.insert(0, SRC)
 import content as C  # noqa: E402
+
+with open(os.path.join(ROOT, "data", "catalogue.json"), encoding="utf-8") as f:
+    CATALOGUE = json.load(f)
+CATEGORIES = CATALOGUE["categories"]
+PRODUCTS = CATALOGUE["products"]
 
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.2 1.4z"/></svg>'
@@ -38,6 +50,24 @@ def wa_link(text):
     return f"https://wa.me/{C.PHONE_INTL}?text={quote(text)}"
 
 
+def fmt_price(n, lang):
+    """8180 -> 8,180 and 125000 -> 1,25,000 (Bangladeshi grouping)."""
+    s = str(int(n))
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        groups = []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        s = ",".join(([head] if head else []) + groups + [tail])
+    return s.translate(BN_DIGITS) if lang == "bn" else s
+
+
+def name_of(p, lang):
+    """English page falls back to the Bangla name if no English one was given."""
+    return (p.get("en") or p["bn"]) if lang == "en" else p["bn"]
+
+
 # ---------- images ----------
 def bake_fade(im):
     """Paint the maroon fade (which the text sits on) into the photo itself.
@@ -53,11 +83,12 @@ def bake_fade(im):
 
 
 def make_images():
-    os.makedirs(os.path.join(ROOT, "img", "p"), exist_ok=True)
-    for p in C.PRODUCTS:
-        im = Image.open(os.path.join(SRC, "photos", p["src"])).convert("RGB")
+    os.makedirs(os.path.join(OUT, "img", "p"), exist_ok=True)
+    for p in PRODUCTS:
+        # exif_transpose: phone photos are often stored sideways with a rotate flag
+        im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, "photos", p["photo"]))).convert("RGB")
         w, h = im.size
-        l, t, r, b = p["crop"]
+        l, t, r, b = p.get("crop") or (0, 0, 1, 1)
         box = [w * l, h * t, w * r, h * b]
         bw, bh = box[2] - box[0], box[3] - box[1]
         # trim to exactly 3:4 around the centre of the box
@@ -73,10 +104,10 @@ def make_images():
         # small file for cheap phones; a sharp one for good screens (never
         # larger than the source, so nothing is upscaled)
         c.resize((330, 440), Image.Resampling.LANCZOS).save(
-            os.path.join(ROOT, "img", "p", f"{p['slug']}.webp"), "WEBP", quality=50, method=6)
+            os.path.join(OUT, "img", "p", f"{p['id']}.webp"), "WEBP", quality=50, method=6)
         W2 = min(660, c.size[0] // 2 * 2)
         c.resize((W2, W2 * 4 // 3), Image.Resampling.LANCZOS).save(
-            os.path.join(ROOT, "img", "p", f"{p['slug']}-hd.webp"), "WEBP", quality=80, method=6)
+            os.path.join(OUT, "img", "p", f"{p['id']}-hd.webp"), "WEBP", quality=80, method=6)
         p["hd_w"] = W2
     im = Image.open(os.path.join(SRC, "photos", "122137347339281732_og.jpg")).convert("RGB")
     w, h = im.size
@@ -86,18 +117,18 @@ def make_images():
     tall = im.crop((int(w * .17), 0, int(w * .83), h))
     for W, q in HERO_PHONE:
         im_w = tall.resize((W, round(W * tall.size[1] / tall.size[0])), Image.Resampling.LANCZOS)
-        bake_fade(im_w).save(os.path.join(ROOT, "img", f"hero-{W}.webp"), "WEBP", quality=q, method=6)
+        bake_fade(im_w).save(os.path.join(OUT, "img", f"hero-{W}.webp"), "WEBP", quality=q, method=6)
     # Laptops/desktops: the whole photo, shown beside the text, high quality.
     for W, q in HERO_WIDE:
         im.resize((W, W * h // w), Image.Resampling.LANCZOS).save(
-            os.path.join(ROOT, "img", f"hero-wide-{W}.webp"), "WEBP", quality=q, method=6)
+            os.path.join(OUT, "img", f"hero-wide-{W}.webp"), "WEBP", quality=q, method=6)
     shop = Image.open(os.path.join(SRC, "photos", "profile.jpg")).convert("RGB")
     shop.resize((480, 480), Image.Resampling.LANCZOS).save(
-        os.path.join(ROOT, "img", "showroom.webp"), "WEBP", quality=55, method=6)
-    shop.save(os.path.join(ROOT, "img", "showroom-hd.webp"), "WEBP", quality=80, method=6)
+        os.path.join(OUT, "img", "showroom.webp"), "WEBP", quality=55, method=6)
+    shop.save(os.path.join(OUT, "img", "showroom-hd.webp"), "WEBP", quality=80, method=6)
     # share image for Facebook/WhatsApp link previews
     og = im.crop((0, int(h * .1), w, int(h * .1) + int(w / 1.91)))
-    og.resize((1200, 628), Image.Resampling.LANCZOS).save(os.path.join(ROOT, "img", "share.jpg"), "JPEG", quality=72)
+    og.resize((1200, 628), Image.Resampling.LANCZOS).save(os.path.join(OUT, "img", "share.jpg"), "JPEG", quality=72)
 
 
 # ---------- page ----------
@@ -148,6 +179,8 @@ section{padding:52px 16px 8px}
 .ph{position:relative;border:1px solid rgba(212,166,74,.55);padding:3px}
 .ph img{width:100%;height:auto;aspect-ratio:3/4;background:#4a0b16}
 .off{position:absolute;right:3px;top:3px;background:#d4a64a;color:#3a0811;font-size:11px;padding:2px 7px}
+.sold{position:absolute;left:3px;right:3px;bottom:3px;background:rgba(58,8,17,.9);color:#f3dfb2;font-size:12px;padding:5px;text-align:center;border-top:1px solid #d4a64a}
+.p.is-sold img{opacity:.55}
 .p h4{margin-top:10px;font-size:16px;line-height:1.35;color:#f3dfb2}
 .p .ds{margin-top:4px;font-size:12px;color:#d9b9a0;line-height:1.45}
 .pr{margin-top:6px;font-size:12px;line-height:20px;color:#d4a64a}
@@ -206,24 +239,36 @@ def minify_css(s):
 
 
 def product_card(p, s, lang, prefix):
-    name = p[lang]
-    msg = s["wa_msg"].format(name=p["bn"] if lang == "bn" else p["en"])
+    name = name_of(p, lang)
     desc = p.get("desc_" + lang)
-    offer = p.get("offer" if lang == "bn" else "offer_en")
-    price = (f'<p class="pr">{e(s["offer"])}<b>{e(offer)}</b></p>' if offer
-             else f'<p class="pr">{e(s["ask_price"])}</p>')
-    off_badge = f'<span class="off">{"অফার" if lang == "bn" else "Offer"}</span>' if offer else ""
+    price, sold, offer = p.get("price"), p.get("sold"), p.get("offer") and p.get("price")
+    if sold:
+        msg = s["wa_similar"].format(name=name)
+        price_line = f'<p class="pr">{e(s["sold_note"])}</p>'
+        button = s["ask_similar"]
+    else:
+        msg = s["wa_msg"].format(name=name)
+        if price:
+            label = s["offer"] if offer else s["price"]
+            price_line = f'<p class="pr">{e(label)}<b>{fmt_price(price, lang)}</b></p>'
+        else:
+            price_line = f'<p class="pr">{e(s["ask_price"])}</p>'
+        button = s["card_order"]
+    badges = (f'<span class="off">{e(s["offer_badge"])}</span>' if offer and not sold else "") + \
+             (f'<span class="sold">{e(s["sold_badge"])}</span>' if sold else "")
+    fb = (f'<a class="fb" href="{C.FB_POST.format(p["post"])}" rel="noopener">{e(s["see_fb"])}</a>'
+          if p.get("post") else "")
+    lang_attr = ' lang="bn"' if lang == "en" and not p.get("en") else ""
     return (
-        f'<article class="p"><div class="ph"><img src="{prefix}img/p/{p["slug"]}.webp" '
-        f'srcset="{prefix}img/p/{p["slug"]}.webp 330w,{prefix}img/p/{p["slug"]}-hd.webp {p["hd_w"]}w" '
+        f'<article class="p{" is-sold" if sold else ""}"><div class="ph"><img src="{prefix}img/p/{p["id"]}.webp" '
+        f'srcset="{prefix}img/p/{p["id"]}.webp 330w,{prefix}img/p/{p["id"]}-hd.webp {p["hd_w"]}w" '
         f'sizes="(min-width:900px) 240px,(min-width:700px) 180px,50vw" width="330" height="440" '
-        f'loading="lazy" decoding="async" alt="{e(name)}">{off_badge}</div>'
-        f'<h4 class="t">{e(name)}</h4>'
+        f'loading="lazy" decoding="async" alt="{e(name)}">{badges}</div>'
+        f'<h4 class="t"{lang_attr}>{e(name)}</h4>'
         + (f'<p class="ds">{e(desc)}</p>' if desc else "")
         # price, order and Facebook sit at the bottom so they line up across a row
-        + '<div class="pf">' + price
-        + f'<a class="btn" href="{e(wa_link(msg))}">{WA_ICON}{e(s["card_order"])}</a>'
-        f'<a class="fb" href="{C.FB_POST.format(p["post"])}" rel="noopener">{e(s["see_fb"])}</a></div></article>'
+        + '<div class="pf">' + price_line
+        + f'<a class="btn" href="{e(wa_link(msg))}">{WA_ICON}{e(button)}</a>' + fb + '</div></article>'
     )
 
 
@@ -239,14 +284,27 @@ def page(lang):
     wide_sizes = "max(52vw,75vh)"
     corners = "".join(CORNER.format(cls=c) for c in ("tl", "tr", "bl", "br"))
 
-    by_cat = {k: sorted([p for p in C.PRODUCTS if p["cat"] == k], key=lambda p: -p["day"]) for k, _ in C.CATEGORIES}
+    # newest first; sold pieces go to the end of their category
+    def newest_first(items):
+        return sorted(items, key=lambda p: p.get("added", ""), reverse=True)
+    by_cat = {}
+    for c in CATEGORIES:
+        items = [p for p in PRODUCTS if p["cat"] == c["id"]]
+        by_cat[c["id"]] = (newest_first([p for p in items if not p.get("sold")])
+                           + newest_first([p for p in items if p.get("sold")]))
+
+    def cat_name(c):
+        return (c.get("en") or c["bn"]) if lang == "en" else c["bn"]
+
+    def count(n):
+        return str(n).translate(BN_DIGITS) if lang == "bn" else n
     jump = "".join(
-        f'<a href="#{k}">{e(lbl[lang])}<span>{str(len(by_cat[k])).translate(BN_DIGITS) if lang == "bn" else len(by_cat[k])}</span></a>'
-        for k, lbl in C.CATEGORIES if by_cat[k])
+        f'<a href="#{c["id"]}">{e(cat_name(c))}<span>{count(len(by_cat[c["id"]]))}</span></a>'
+        for c in CATEGORIES if by_cat[c["id"]])
     cats = "".join(
-        f'<div class="cat" id="{k}"><h3 class="t">{e(lbl[lang])}</h3><div class="grid">'
-        + "".join(product_card(p, s, lang, prefix) for p in by_cat[k]) + "</div></div>"
-        for k, lbl in C.CATEGORIES if by_cat[k])
+        f'<div class="cat" id="{c["id"]}"><h3 class="t">{e(cat_name(c))}</h3><div class="grid">'
+        + "".join(product_card(p, s, lang, prefix) for p in by_cat[c["id"]]) + "</div></div>"
+        for c in CATEGORIES if by_cat[c["id"]])
     steps = "".join(f'<li><span>{str(i + 1).translate(BN_DIGITS) if lang == "bn" else i + 1}</span>{e(t)}</li>'
                     for i, t in enumerate(s["steps"]))
 
@@ -348,31 +406,40 @@ def font_text(pages):
 
 
 def make_font(pages):
-    txt = os.path.join(SRC, "font-glyphs.txt")
+    txt = os.path.join(tempfile.mkdtemp(), "font-glyphs.txt")
     open(txt, "w", encoding="utf-8").write(font_text(pages))
     # Tiro Bangla's own shaping features. Leaving out dist/calt/rclt drops the
     # space after ং (e.g. "ম্যাচিং শাড়ি" renders as one word).
     feats = "abvs,akhn,blwf,blws,calt,ccmp,cjct,half,init,liga,nukt,pres,pstf,psts,rclt,rphf,vatu,abvm,blwm,dist,kern"
     subprocess.run(["pyftsubset", os.path.join(SRC, "TiroBangla-Regular.ttf"), f"--text-file={txt}",
                     f"--layout-features={feats}", "--no-hinting", "--desubroutinize", "--flavor=woff2",
-                    "--output-file=" + os.path.join(ROOT, "fonts", "tiro.woff2")], check=True)
+                    "--output-file=" + os.path.join(OUT, "fonts", "tiro.woff2")], check=True)
 
 
 def main():
+    # start clean so photos of deleted products don't linger
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(os.path.join(OUT, "en"))
+    os.makedirs(os.path.join(OUT, "fonts"))
     make_images()
     pages = {"bn": page("bn"), "en": page("en")}
-    os.makedirs(os.path.join(ROOT, "en"), exist_ok=True)
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(pages["bn"])
-    open(os.path.join(ROOT, "en", "index.html"), "w", encoding="utf-8").write(pages["en"])
+    open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(pages["bn"])
+    open(os.path.join(OUT, "en", "index.html"), "w", encoding="utf-8").write(pages["en"])
     make_font(pages.values())
-    open(os.path.join(ROOT, "favicon.svg"), "w").write(
+    open(os.path.join(OUT, "favicon.svg"), "w").write(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3a0811"/>'
         '<rect x="4" y="4" width="56" height="56" fill="none" stroke="#d4a64a" stroke-width="2"/>'
         '<path d="M32 14l14 18-14 18-14-18z" fill="none" stroke="#e8c06a" stroke-width="3"/></svg>')
-    # custom domain for GitHub Pages
+    # the owner's editor; ADMIN_API can be overridden for local testing
+    os.makedirs(os.path.join(OUT, "admin"))
+    api = os.environ.get("ADMIN_API", C.ADMIN_API)
+    with open(os.path.join(ROOT, "admin", "index.html"), encoding="utf-8") as f:
+        admin = f.read().replace("%API%", api).replace("%SITE%", C.SITE_URL)
+    open(os.path.join(OUT, "admin", "index.html"), "w", encoding="utf-8").write(admin)
+    open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nDisallow: /admin/\n")
     host = C.SITE_URL.split("//")[1].strip("/")
-    open(os.path.join(ROOT, "CNAME"), "w").write(host + "\n")
-    print("built")
+    open(os.path.join(OUT, "CNAME"), "w").write(host + "\n")
+    print(f"built {len(PRODUCTS)} products into _site/")
 
 
 if __name__ == "__main__":
