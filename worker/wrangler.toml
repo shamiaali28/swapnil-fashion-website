@@ -6,7 +6,7 @@ workers_dev = true
 [vars]
 GITHUB_REPO = "shamiaali28/swapnil-fashion-website"
 BRANCH = "main"
-ALLOWED_ORIGINS = "https://swapnilfashion.sitesake.co.uk"
+ALLOWED_ORIGINS = "https://swapnilfashion.sitesake.co.uk,https://swapnilfashion.com.bd,https://www.swapnilfashion.com.bd"
 
 # Secrets (set with `bunx wrangler secret put NAME`, never committed):
 #   GITHUB_TOKEN    fine-grained token: this repo only, Contents read/write, Actions read
